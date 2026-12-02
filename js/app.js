@@ -2437,6 +2437,10 @@ function renderBundles() {
         const visual = bundle.image
             ? `<img src="${escapeBundleText(bundle.image)}" alt="${escapeBundleText(bundle.name)}" class="bundle-photo" loading="lazy" decoding="async">`
             : `<div class="bundle-art">${escapeBundleText((bundle.emoji || ["🎁"]).join(" "))}</div>`;
+        const detailId = bundle.mongoId || bundle._id;
+        const detailsLink = detailId
+            ? `<a class="details" href="/product?id=${encodeURIComponent(detailId)}">View details →</a>`
+            : "";
         return `
             <article class="bundle-card">
                 ${visual}
@@ -2445,6 +2449,7 @@ function renderBundles() {
                     <p>${escapeBundleText(bundle.description || "Beautifully combined gifts for a special occasion.")}</p>
                     ${bundle.price !== "" && bundle.price !== null && bundle.price !== undefined ? `<strong>${money(bundle.price)}</strong>` : ""}
                     <button class="add-btn" onclick="addBundle(${index})">Add Bundle</button>
+                    ${detailsLink}
                 </div>
             </article>`;
     }).join("");
