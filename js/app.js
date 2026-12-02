@@ -2409,6 +2409,13 @@ function escapeBundleText(value) {
     })[character]);
 }
 
+function getBundlePublicURL(bundle) {
+    const bundleId = bundle?.mongoId || bundle?._id;
+    return bundleId
+        ? `${PUBLIC_SITE_URL}/product?id=${encodeURIComponent(bundleId)}`
+        : `${PUBLIC_SITE_URL}/bundles`;
+}
+
 function renderBundles() {
     const element = document.getElementById("bundles");
     if (!element) return;
@@ -2439,7 +2446,7 @@ function renderBundles() {
             : `<div class="bundle-art">${escapeBundleText((bundle.emoji || ["🎁"]).join(" "))}</div>`;
         const detailId = bundle.mongoId || bundle._id;
         const detailsLink = detailId
-            ? `<a class="details" href="/product?id=${encodeURIComponent(detailId)}">View details →</a>`
+            ? `<a class="details" href="${getBundlePublicURL(bundle)}">View details →</a>`
             : "";
         return `
             <article class="bundle-card">
@@ -2485,6 +2492,12 @@ function addBundle(index) {
 
         price:
             bundle.price,
+
+        image:
+            bundle.image || bundle.images?.[0] || "",
+
+        isBundle:
+            true,
 
         emoji:
             "🎁",
@@ -2662,6 +2675,14 @@ function orderViaWhatsApp() {
             message += `   Subtotal: ${money(itemTotal)}\n`;
         }
 
+        const isBundle = item.isBundle || String(item.id || "").startsWith("bundle");
+        const matchingBundle = isBundle
+            ? products.find(product =>
+                product.category === "gift-bundles" && product.name === item.name
+            )
+            : null;
+        const itemImage = item.image || matchingBundle?.image || matchingBundle?.images?.[0];
+
         // CUSTOM GIFT CONTENTS
         if (item.isCustomGift && item.components) {
             message += "   Gift contents:\n";
@@ -2673,8 +2694,8 @@ function orderViaWhatsApp() {
                     message += `     Product image: ${component.image}\n`;
                 }
             });
-        } else if (item.image) {
-            message += `   Product image: ${item.image}\n`;
+        } else if (itemImage) {
+            message += `   ${isBundle ? "Bundle image" : "Product image"}: ${itemImage}\n`;
         }
 
         message += "\n";
